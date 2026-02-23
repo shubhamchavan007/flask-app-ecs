@@ -1,0 +1,31 @@
+# here we refer stage one alias as builder for stage 2
+FROM python:3.9-slim AS builder 
+
+
+WORKDIR /app
+
+
+COPY . .
+
+
+RUN pip install -r requirements.txt --target=/app/deps
+# here we create a target folder in current workdir i.e apps for to copy only the installed dependencies.
+
+
+FROM gcr.io/distroless/python3-debian12 
+# it is a distroless image from gcrdistroless github repo
+
+WORKDIR /app
+
+COPY --from=builder /app/deps /app/deps 
+# here alias of python , copied /app/deps to this stage /app/deps 
+COPY --from=builder /app .
+# here we copy the other files of /app of stage1
+ENV PYTHONPATH="/app/deps" 
+# here we given env for python where all dependencies are installed
+
+EXPOSE 80
+
+CMD ["run.py"]
+
+
